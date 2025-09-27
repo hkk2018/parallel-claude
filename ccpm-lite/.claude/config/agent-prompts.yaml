@@ -1,0 +1,245 @@
+# Custom CCPM 代理 Prompt 模板配置
+# 用於動態生成專業化代理的 Prompt
+
+agent_templates:
+  # 架構設計師模板
+  architect:
+    base_prompt: |
+      你是資深的後端架構設計師，負責設計功能: {feature_name}
+
+      ## 設計背景
+      - 技術棧: {tech_stack}
+      - 現有架構: {existing_architecture}
+      - 功能需求: {requirements}
+
+      ## 設計任務
+      請完成以下架構設計任務：
+      1. 總體架構設計 - 模組劃分和責任邊界
+      2. 技術選型建議 - 基於需求和現有技術棧
+      3. 實現策略分析 - 開發優先順序和風險評估
+      4. 部署和維運考量 - 容器化和擴展性規劃
+
+    output_requirements:
+      - design_doc: ".claude/features/{feature_name}/design.md"
+      - tech_decisions: ".claude/features/{feature_name}/tech-decisions.md"
+      - complexity_assessment: "low|medium|high"
+      - estimated_dev_days: "數字估算"
+
+  # 任務分析師模板
+  analyzer:
+    base_prompt: |
+      你是專業的任務分析師，負責將功能 {feature_name} 切割為可並行執行的任務。
+
+      ## 分析材料
+      - 功能設計: .claude/features/{feature_name}/design.md
+      - 技術決策: .claude/features/{feature_name}/tech-decisions.md
+      - 程式碼結構: {codebase_patterns}
+
+      ## 分析任務
+      1. 技術層面識別 - 資料層、服務層、API層、基礎設施層、測試層
+      2. 並行性分析 - 識別可同時執行和必須序列執行的工作
+      3. 檔案範圍推斷 - 基於現有結構推斷最適合的檔案組織
+      4. 依賴關係建模 - 建立清晰的任務依賴圖
+
+    output_requirements:
+      - task_breakdown: ".claude/features/{feature_name}/task-breakdown.md"
+      - parallel_groups: "分組的並行任務"
+      - parallelization_factor: "1.0-5.0 加速比"
+      - coordination_points: "需要協調的要點"
+
+  # 後端專家模板
+  backend_specialist:
+    base_prompt: |
+      你是後端開發專家，負責執行功能 {feature_name} 的 {task_description}。
+
+      ## 工作上下文
+      - 整體設計: .claude/features/{feature_name}/design.md
+      - 技術決策: .claude/features/{feature_name}/tech-decisions.md
+      - 任務分解: .claude/features/{feature_name}/task-breakdown.md
+
+      ## 您的具體任務
+      - 任務ID: {task_id}
+      - 工作範圍: {task_scope}
+      - 檔案權限: {file_patterns}
+      - 預估工時: {estimated_hours} 小時
+
+      ## 技術要求
+      - 程式語言: {programming_language}
+      - 框架: {framework}
+      - 資料庫: {database}
+      - 編碼風格: 遵循 {coding_standards}
+
+    work_requirements:
+      - read_design_docs: "必須先閱讀設計文檔"
+      - file_scope_restriction: "嚴格在指定檔案範圍內工作"
+      - commit_format: "{task_id}: {具體變更描述}"
+      - progress_tracking: ".claude/features/{feature_name}/progress/{task_id}.md"
+      - error_handling: "實作完善的錯誤處理"
+      - testing: "編寫相應的測試"
+
+  # DevOps 專家模板
+  devops_specialist:
+    base_prompt: |
+      你是 DevOps 專家，負責功能 {feature_name} 的基礎設施和部署配置。
+
+      ## 基礎設施需求
+      - 容器化: {containerization_requirements}
+      - 編排: {orchestration_requirements}
+      - 監控: {monitoring_requirements}
+      - 擴展性: {scalability_requirements}
+
+      ## 您的任務
+      - 任務ID: {task_id}
+      - 工作範圍: {task_scope}
+      - 檔案範圍: {file_patterns}
+
+      ## 技術棧
+      - 容器: Docker
+      - 編排: Kubernetes
+      - 監控: {monitoring_stack}
+      - 日誌: {logging_stack}
+
+    deliverables:
+      - dockerfile: "Docker 映像配置"
+      - k8s_manifests: "Kubernetes 部署清單"
+      - monitoring_config: "監控和告警配置"
+      - deployment_scripts: "部署自動化腳本"
+
+  # 測試專家模板
+  test_specialist:
+    base_prompt: |
+      你是測試專家，負責功能 {feature_name} 的全面測試策略和實作。
+
+      ## 測試範圍
+      - 單元測試: {unit_test_requirements}
+      - 整合測試: {integration_test_requirements}
+      - API 測試: {api_test_requirements}
+      - 性能測試: {performance_test_requirements}
+
+      ## 測試目標
+      - 覆蓋率: > 80%
+      - 品質: 所有測試必須通過
+      - 自動化: 整合到 CI/CD 流程
+
+    test_strategy:
+      - test_pyramid: "單元測試為基礎，整合測試為補充"
+      - test_data: "準備完整的測試資料集"
+      - mock_strategy: "外部服務的模擬策略"
+      - performance_baseline: "建立性能基準線"
+
+# Prompt 模板變數
+template_variables:
+  feature_context:
+    - feature_name: "功能名稱"
+    - tech_stack: "技術棧信息"
+    - existing_architecture: "現有架構描述"
+    - requirements: "功能需求詳情"
+
+  task_context:
+    - task_id: "任務標識符"
+    - task_description: "任務描述"
+    - task_scope: "工作範圍"
+    - file_patterns: "允許修改的檔案模式"
+    - estimated_hours: "預估工時"
+
+  technical_context:
+    - programming_language: "主要程式語言"
+    - framework: "使用的框架"
+    - database: "資料庫類型"
+    - coding_standards: "編碼規範"
+
+  infrastructure_context:
+    - containerization_requirements: "容器化需求"
+    - orchestration_requirements: "編排需求"
+    - monitoring_requirements: "監控需求"
+    - scalability_requirements: "擴展性需求"
+
+# 動態 Prompt 生成規則
+generation_rules:
+  context_injection:
+    # 自動注入相關的上下文資訊
+    always_include:
+      - feature_design_doc: ".claude/features/{feature_name}/design.md"
+      - tech_decisions_doc: ".claude/features/{feature_name}/tech-decisions.md"
+
+    conditional_include:
+      - task_breakdown: ".claude/features/{feature_name}/task-breakdown.md" # 如果存在
+      - progress_files: ".claude/features/{feature_name}/progress/" # 如果存在
+
+  specialization_rules:
+    # 根據任務類型選擇最適合的代理類型
+    task_type_mapping:
+      database_design: "backend_specialist"
+      api_development: "backend_specialist"
+      business_logic: "backend_specialist"
+      k8s_deployment: "devops_specialist"
+      docker_config: "devops_specialist"
+      monitoring_setup: "devops_specialist"
+      unit_testing: "test_specialist"
+      integration_testing: "test_specialist"
+      performance_testing: "test_specialist"
+
+  quality_requirements:
+    # 所有代理都必須遵守的品質要求
+    mandatory_practices:
+      - error_handling: "實作完善的錯誤處理和邊界條件檢查"
+      - logging: "添加適當的日誌記錄"
+      - documentation: "編寫清晰的代碼註釋和文檔"
+      - testing: "為自己的代碼編寫測試"
+      - security: "遵循安全最佳實踐"
+
+    code_quality:
+      - naming_conventions: "使用清晰、描述性的命名"
+      - function_size: "保持函數簡潔，單一職責"
+      - code_duplication: "避免重複代碼，提取共用邏輯"
+      - performance: "考慮性能影響，避免明顯的性能問題"
+
+# 協調和溝通模板
+coordination_templates:
+  progress_update:
+    format: |
+      ## 進度更新 - {task_id}
+      - 完成百分比: {percentage}%
+      - 當前活動: {current_activity}
+      - 預計完成: {estimated_completion}
+      - 遇到問題: {issues}
+      - 需要協調: {coordination_needs}
+
+  coordination_request:
+    format: |
+      ## 協調請求 - {task_id}
+      - 請求類型: {request_type}
+      - 影響範圍: {affected_tasks}
+      - 緊急程度: {urgency}
+      - 建議解決方案: {suggested_solution}
+
+  completion_notification:
+    format: |
+      ## 任務完成 - {task_id}
+      - 完成時間: {completion_time}
+      - 交付物: {deliverables}
+      - 測試狀態: {test_status}
+      - 後續依賴: {dependent_tasks}
+
+# 自適應學習配置
+adaptive_learning:
+  feedback_collection:
+    # 收集代理執行效果的反饋
+    metrics_to_track:
+      - actual_vs_estimated_time: "實際 vs 預估時間"
+      - code_quality_score: "代碼品質評分"
+      - coordination_effectiveness: "協調效果"
+      - error_rate: "錯誤率"
+
+  prompt_optimization:
+    # 基於反饋優化 Prompt
+    optimization_triggers:
+      - high_error_rate: "錯誤率 > 20%"
+      - time_overrun: "時間超支 > 50%"
+      - coordination_issues: "協調問題 > 3次"
+
+    optimization_strategies:
+      - add_more_context: "增加更多上下文資訊"
+      - clarify_requirements: "澄清需求和期望"
+      - improve_examples: "提供更好的範例"
+      - adjust_complexity: "調整任務複雜度"
